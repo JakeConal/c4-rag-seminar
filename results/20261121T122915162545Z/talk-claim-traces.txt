@@ -1,0 +1,24 @@
+Saved-log trace for the C4 talk
+Source: results/20261121T122915162545Z/run-01.json and chunk-map.json
+This is a read-only view of the first saved pass, not a new measurement.
+
+SciFact claim 5  1/2000 in UK have abnormal PrP positivity.
+Judged relevant: ['13734012']
+First relevant vector parent rank: 8
+Vector top five:   ['29564505', '29185044', '21550246', '13791044', '3413083']
+Reranked top five: ['13734012', '21550246', '21048969', '6158879', '18340282']
+Individual query latency (ms): vector 14.8, reranked 1530.0
+
+SciFact claim 535  Hypertension is frequently observed in type 1 diabetes patients.
+Judged relevant: ['39368721']
+First relevant vector parent rank: 1
+Vector top five:   ['39368721', '6176498', '27428509', '2138843', '5567005']
+Reranked top five: ['2138843', '1538080', '11953232', '27428509', '13448422']
+Individual query latency (ms): vector 15.0, reranked 1466.8
+
+SciFact claim 132  Aspirin inhibits the production of PGE2.
+Judged relevant: ['7975937']
+First relevant vector parent rank: absent from top-50 pool
+Vector top five:   ['6945691', '9159125', '44387884', '6407356', '36838958']
+Reranked top five: ['2443495', '3866315', '9159125', '27615329', '6945691']
+Individual query latency (ms): vector 14.9, reranked 1656.8

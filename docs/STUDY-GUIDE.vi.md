@@ -1,6 +1,6 @@
 # C4 từ nền tảng đến bảo vệ seminar: Chunking và Reranking cho RAG
 
-Tài liệu học bằng tiếng Việt, giữ thuật ngữ tiếng Anh để đối chiếu với [report](../REPORT.md), [slide](../slides.pdf) và [kịch bản tiếng Việt](../TALK.vi.md). Mục tiêu là giúp bạn tự giải thích cơ chế, tính chỉ số, đọc bằng chứng và bảo vệ kết luận của nhóm. Các ví dụ tự tạo được ghi rõ; số liệu thí nghiệm lấy từ [kết quả đã lưu](../results/20261121T122915162545Z/summary.json).
+Tài liệu học bằng tiếng Việt, giữ thuật ngữ tiếng Anh để đối chiếu với [report](../REPORT.md), [slide](../slides.pdf) và [kịch bản thuyết trình](../TALK.md). Mục tiêu là giúp bạn tự giải thích cơ chế, tính chỉ số, đọc bằng chứng và bảo vệ kết luận của nhóm. Các ví dụ tự tạo được ghi rõ; số liệu thí nghiệm lấy từ [kết quả đã lưu](../results/20261121T122915162545Z/summary.json).
 
 Đây là tài liệu học mở rộng, không thuộc giới hạn ba trang của report. Những phương án chưa được nhóm đo được trình bày như kiến thức nền hoặc đề xuất, không phải kết quả mới.
 
@@ -429,7 +429,7 @@ PY
 
 Kết quả mong đợi: hai dict chất lượng lần lượt `(recall 0.5, RR 0.5)` và `(recall 1, RR 1)`; hai cách lấy phân vị khác nhau như mục 11; độ dài cửa sổ là `[192, 192, 80]`. Python có thể in số thực rất gần 10,8 thay vì đúng chuỗi `10.8` do biểu diễn số thực.
 
-Muốn xem log claim 5/535/132, dùng đoạn trace trong [TALK.vi.md](../TALK.vi.md). Đọc cả relevant ID, candidate pool và final docs, thay vì chỉ nhìn một headline.
+Muốn xem log claim 5/535/132, mở `results/20261121T122915162545Z/talk-claim-traces.txt` theo hướng dẫn ở [TALK.md](../TALK.md). Đọc cả relevant ID, candidate pool và final docs, thay vì chỉ nhìn một headline.
 
 ### 17.3 Đo lại đầy đủ
 
@@ -446,18 +446,20 @@ Làm theo [README](../README.md) về Linux/WSL x86-64, Python 3.12 và dung lư
 | Report | Bạn cần hiểu | Slide liên quan |
 | --- | --- | --- |
 | Abstract / Introduction | Câu hỏi, ý nghĩa và kết quả chính | 1–2 |
-| Methods: corpus và chunks | Token, window, overlap, parent | 3–5 |
-| Methods: baseline và treatment | Bi-encoder, cross-encoder, controls | 3, 5 |
-| Methods: metrics và aggregation | RR/recall, macro, paired percentiles | 6, 8 |
-| Results A, Table I | Chất lượng, thời gian, gains/losses | 7–9 |
-| Results B, Table II | 96/32 so với 192/32 và storage | 10 |
-| Discussion | Khuyến nghị có điều kiện và limits | 11–12 |
-| Conclusion / Reproducibility | Kết luận vừa sức dữ liệu, kiểm tra lại | 12–13 |
-| References / source register | Nguồn cho mô hình và khái niệm | 16 |
+| Methods: corpus và chunks | Token, window, overlap, parent | 2–4 |
+| Methods: baseline và treatment | Bi-encoder, cross-encoder, controls | 2, 4 |
+| Methods: metrics và aggregation | RR/recall, macro, paired percentiles | 4, 6 |
+| Results A, Table I | Chất lượng, thời gian, gains/losses | 5–7 |
+| Results B, Table II | 96/32 so với 192/32 và storage | 8 |
+| Discussion | Khuyến nghị có điều kiện và limits | 9 |
+| Conclusion / Reproducibility | Kết luận vừa sức dữ liệu, kiểm tra lại | 9 và tài liệu bổ trợ trong TALK.md |
+| References / source register | Nguồn cho mô hình và khái niệm | Chú thích trên các slide; docs/SOURCES.md |
+
+Bản đồ này theo PDF gốc 9 slide. Ví dụ A/B được giải thích bằng lời ở slide 4; không có hình minh họa riêng, slide giới hạn riêng hoặc các trang phụ lục trong bản PDF đang dùng.
 
 **Cách tự giải thích mỗi slide:** nêu câu hỏi slide giải quyết, giải thích hình hoặc số, nói một hàm ý, rồi chuyển ý. Không cần đọc lại toàn bộ chữ.
 
-**Phần của Hiếu:** slides 5–9. Bạn cần nắm chắc controls, macro average, paired latency, ba case thật và candidate ceiling. Tuy nhiên, giảng viên có thể hỏi bất kỳ thành viên về toàn bộ pipeline.
+**Phần của Hiếu:** slides 4–7. Bạn cần nắm chắc controls, macro average, paired latency, ba case thật và candidate ceiling. Tuy nhiên, giảng viên có thể hỏi bất kỳ thành viên về toàn bộ pipeline.
 
 ## 19. Câu hỏi bảo vệ và hướng trả lời
 

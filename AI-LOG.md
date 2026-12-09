@@ -159,3 +159,59 @@ Rejected: Treating reranker scores as truth probabilities, document hits as proo
 Verification: Executed the guide's metric/percentile/window example and both saved-log replay commands successfully. Checked all relative file links, confirmed the recorded 384-dimensional index and parent counts, and preserved the report and presentation measurements. No new model inference or latency measurement was performed.
 
 Independent-review correction: an earlier teaching sentence said that document A at rank six implies RR@5 is zero, without excluding another relevant document in the first five. The reviewer identified the counterexample. Corrected it to require that the first relevant parent is at rank six or lower, and clarified that MRR averages reciprocal rank rather than rank itself. The reviewer verified the numerical examples and the guide's mapping to the report and slides.
+
+## 2026-12-08 - Consolidate the presentation script
+
+Tool: OpenCode (DeepSeek V4.1 Flash), local repository inspection and standard-Python checks.
+
+Asked for: Remove all existing talk scripts and create one new script that explains each slide clearly instead of using short, direct read-aloud fragments.
+
+Kept: The registered question, all measured values, the three-member speaking split, the 7:55 rehearsal target and the saved-log demonstration of claims 5, 535 and 132. No measurement was rerun.
+
+Changed: Replaced five overlapping script files with a single `TALK.md`. Each slide now states its purpose, gives one continuous Vietnamese explanation with causal links, and separates delivery cues from spoken text. Added a timing map, a number-pronunciation table, a fallback cut list, a data sheet for questions and eight Q&A answers. The narration is about 1,245 words; the 7:55 timing is a rehearsal target rather than a measured duration.
+
+Rejected: Keeping the one-sentence-per-line recording format or treating the word-count estimate as a measured video duration. Removed stale links to the deleted variants in the README, slide outline and study guide instead of leaving broken references.
+
+Verification: Counted the spoken words from the `Lời thoại` blocks, checked every displayed value against `presentation-values.json`, confirmed `TALK.md` remains the required filename with exactly one `Recording:` line, and ran `python scripts/submission_check.py` under UTF-8. All automated checks pass except the pending recording URL.
+
+## 2026-12-09 - Expand the presentation script into a full explanation
+
+Tool: OpenCode, local repository inspection and standard-Python checks.
+
+Asked for: Rewrite the presentation so the explanatory part reads like full documentation, clear and complete, without cutting content for time.
+
+Kept: The registered question, all measured values, the three-member speaking split, the saved-log demonstration of claims 5, 535 and 132, and the topics of all 16 slides. No measurement was rerun.
+
+Changed: Rewrote `TALK.md` as a complete document: definitions of RAG, chunking, reranking, tokens, embeddings and metrics; experimental design; quality and latency results; the three log cases; limitations; recommendations; and explanations for appendix slides 13-16. Removed all duration targets, per-slide timestamps, word-count estimates and the fallback cut list. Added a glossary, a twelve-question Q&A and a data sheet.
+
+Rejected: Compressing explanations or dropping caveats to fit a time target, and treating the script as a timed recording plan rather than a complete reference.
+
+Verification: Confirmed 16 slide sections and 12 Q&A answers, checked every displayed value against `presentation-values.json`, confirmed `TALK.md` remains the required filename with exactly one `Recording:` line, and ran `python scripts/submission_check.py` under UTF-8. All automated checks pass except the pending recording URL.
+
+## 2026-12-09 - Correct the read-aloud script after review
+
+Tool: OpenCode (GPT-6.1 Sol), local document inspection and standard-Python/PyMuPDF checks.
+
+Asked for: Apply the readiness review without shortening explanations to meet a time target.
+
+Kept: All 16 slide sections, existing results, limitations, appendix and Q&A; no measurements or slide PDF were changed.
+
+Changed: Introduced SciFact and scientific claims in the opening, explained vectors, tokens, cosine and batches within the spoken text, clarified relevance labels, and added model and machine context. Explained pass-level percentile aggregation and why 39 reciprocal-rank improvements can outweigh 40 declines. Reordered slide 11 to match its four actual PDF panels. Separated the log demonstration instructions from narration and added speaker handovers and a closing.
+
+Rejected / assistant errors corrected: The earlier script claimed that no downstream step could recover omitted evidence and that improved retrieval was a necessary condition for improved answers. Scoped the first statement to the single-retrieval workflow and replaced the second with the narrower statement that improved retrieval does not guarantee improved answers. The earlier slide 11 instructions named panels absent from the PDF; direct comparison exposed the mismatch.
+
+Verification: Local checks passed for 16 slide sections, required narration/instruction blocks, headline quality and latency values against `presentation-values.json`, slide 11 panel labels/order against `slides.pdf`, speaker handovers, closing and absence of per-slide time targets. The submission checker still reports only the pending recording URL. These checks do not replace an aloud rehearsal.
+
+## 2026-12-09 - Restore the original nine-slide PDF and align the script
+
+Tool: OpenCode (GPT-6.1 Sol), archived Git-object inspection, PyMuPDF and local Python tests.
+
+Asked for: Use the PDF from before the slide expansion and adapt the presentation to it.
+
+Kept: The exact historical nine-page PDF, measured results, complete Vietnamese explanations, corrected scientific caveats, log demonstration and three speakers. Backed up the expanded PDF and script outside the repository before restoration. Report content, report PDF, raw measurements and Git history were not reverted.
+
+Changed: Recovered `slides.pdf` from the pre-expansion archived Git tree at `8437dcc9d171e52dd806dc7115c626655b327577`. Reorganized TALK.md for Hưng 1–3, Hiếu 4–7 and Toàn 8–9. Combined RAG/encoder explanations, protocol/metrics and recommendation/limitations to follow the old pages; retained former appendix explanations as preparation notes, not nonexistent slide pages. Updated the slide map and related documentation. Made nine slides the renderer's CLI default while keeping the expanded layout behind `--expanded-slides`, with two selection tests. Marked PDFs binary in `.gitattributes` to prevent Windows Git line-ending conversion from altering PDF bytes.
+
+Rejected / correction: Neither the current checkout nor the ZIP's top-level PDF contained the old nine-page deck; both held sixteen pages. Instead of trimming that deck or claiming a reconstruction was the original, inspected the archive's older Git objects and recovered the PDF whose hash matches the historical validation record. The regenerated compact PDF has identical text and rendered pixels but different compressed bytes across environments, so the exact recovered bytes were kept in `slides.pdf`.
+
+Verification: Confirmed the restored PDF's nine pages and SHA-256 `84106d2f12b9e7c47110b82d8849e4781f7431b2f75962695d8279e2186712c0`; checked all script slide numbers and speaker assignments. Both nine- and sixteen-page rendering paths passed page-bound checks, and repeated compact generation was deterministic. The report PDF and displayed-value JSON were unchanged. Both new selection tests passed; the full suite had 17 passes and one existing Windows path-separator failure in the submission test. No benchmark inference or new latency measurement was performed.

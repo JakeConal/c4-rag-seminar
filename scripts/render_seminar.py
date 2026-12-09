@@ -257,12 +257,13 @@ def export_display_values(result_path, environment, summary, chunking, stats):
 
 
 class Slides:
-    def __init__(self):
+    def __init__(self, compact=False):
         self.canvas = Canvas(str(ROOT / 'slides.pdf'), pagesize=(WIDTH, HEIGHT), pageCompression=1,
                              invariant=1)
         self.canvas.setTitle('C4 | Chunking and reranking for RAG')
         self.canvas.setAuthor(TEAM)
         self.number = 0
+        self.compact = compact
 
     def box(self, x, y, w, h, color, radius=0):
         self.canvas.setFillColor(color)
@@ -371,6 +372,31 @@ class Slides:
         self.next()
 
     def pipeline(self):
+        if self.compact:
+            self.start('Retrieval pipeline', 'One candidate pool, two rankings',
+                       'RAG uses retrieved evidence to condition a generator. The experiment evaluates the retrieval stage.',
+                       'Lewis et al. (2020)  /  Sentence Transformers retrieve-and-rerank guide')
+            self.box(LEFT, 213, 244, 165, PINE, 10)
+            self.label('SHARED RETRIEVER', LEFT + 19, 232, 11, color=MINT)
+            self.label('Vector top 50', LEFT + 19, 252, 25, color=white)
+            self.paragraph('Encode the query and compare its vector with precomputed chunk vectors.',
+                           LEFT + 19, 295, 209, 16, MINT)
+            for y, bg, label, description in [
+                (194, MINT, 'Baseline', 'Keep cosine-similarity order.'),
+                (309, ROSE, 'Cross-encoder', 'Score each query and chunk jointly, then sort.'),
+            ]:
+                self.arrow(300, y + 45, 325)
+                self.box(332, y, 297, 88, bg, 9)
+                self.label(label, 350, y + 12, 21, color=INK)
+                self.paragraph(description, 350, y + 43, 265, 15, MUTED)
+                self.arrow(635, y + 45, 660)
+                self.box(667, y, 237, 88, white, 9)
+                self.label('5 distinct documents', 680, y + 18, 19, color=INK)
+                self.label('Keep each parent once.', 680, y + 49, 15, 'Helvetica', MUTED)
+            self.paragraph('A cross-encoder can reorder only the chunks that reach it.',
+                           LEFT, 435, 808, 18, PINE)
+            self.next()
+            return
         self.start('Bi-encoder and cross-encoder', 'One candidate pool, two rankings',
                    'Both arms retrieve the same 50 chunks. Only the ordering step changes.',
                    'Sentence Transformers retrieve-and-rerank guide  /  config.json')
@@ -415,12 +441,20 @@ class Slides:
         self.label('192', x + 192 * unit, 185, 13, align='right')
         self.label('352', x + 352 * unit, 311, 13, align='right')
         self.label('32', x + 160 * unit + 22, 239, 20, color=PINE)
-        self.label('160-token stride', 167, 311, 13, color=TEAL)
-        for i, (heading, body) in enumerate([
+        if not self.compact:
+            self.label('160-token stride', 167, 311, 13, color=TEAL)
+        notes = [
             ('Fixed token windows', 'Smaller windows can focus the match. Larger windows can keep more context.'),
             ('Structure-aware splits', 'Use sentence or paragraph boundaries to preserve units of text.'),
             ('Semantic splits', 'Group related text and break where the topic changes.'),
-        ]):
+        ]
+        if self.compact:
+            notes = [
+                ('Smaller windows', 'Focus on local evidence and can create more vectors.'),
+                ('Larger windows', 'Keep more surrounding context per vector within input limits.'),
+                ('Structure-aware splits', 'Use paragraph or sentence boundaries. Semantic splits seek topic changes.'),
+            ]
+        for i, (heading, body) in enumerate(notes):
             start = LEFT + i * 288
             self.line(start, 354, start + 257, 354)
             self.label(heading, start, 365, 19, color=PINE)
@@ -448,6 +482,9 @@ class Slides:
             ('Timing boundary', 'Query encoding → search → optional reranking → five IDs. Index build and model loading happen before timing.'),
             ('One change', 'Both arms share exact cosine search, 192-token windows, 32-token overlap and the vector top-50 pool.'),
         ]
+        if self.compact:
+            controls[1] = ('Five full passes', 'Same claims in each pass, shuffled with seeds 42–46. Arm order alternates after three warmup queries per arm.')
+            controls[3] = ('Metrics', 'MRR@5 rewards an earlier first hit. Recall@5 is the share of judged relevant documents in the five returned.')
         for i, (heading, body) in enumerate(controls):
             x = LEFT + (i % 2) * 442
             y = 294 + (i // 2) * 94
@@ -492,6 +529,38 @@ class Slides:
 
     def quality(self, summary, result_path):
         aggregate = summary['across_runs']
+        if self.compact:
+            self.start('Measured retrieval quality', 'How do the top-five ranks change?',
+                       f"Mean across test claims per pass. Bars show the median of {summary['run_count']} pass means.",
+                       f'{result_path.name}/summary.json  /  run-01.json for per-claim changes')
+            chart_x, chart_w = 200, 456
+            for tick in range(5):
+                x = chart_x + chart_w * tick / 4
+                self.line(x, 195, x, 416, LINE)
+                self.label(f'{25 * tick}%', x - 10, 423, 12, 'Helvetica', MUTED)
+            for i, (key, label) in enumerate(QUALITY.items()):
+                y = 211 + 101 * i
+                self.label(label, LEFT, y + 12, 22, color=PINE)
+                for j, (arm, fill) in enumerate((('baseline', BASE), ('reranked', TEAL))):
+                    value = aggregate[arm][key]['median']
+                    self.box(chart_x, y + j * 29, chart_w * value, 20, fill, 3)
+                    self.label(pct(value), chart_x + chart_w * value + 10, y + j * 29 + 1,
+                               15, color=INK)
+                delta = aggregate['quality_delta'][key]
+                self.box(759, y, 145, 49, MINT, 8)
+                self.label(points(delta['median']), 772, y + 7, 24, color=PINE)
+                self.label(f"Span {points(delta['min'])} to {points(delta['max'])}",
+                           759, y + 57, 9, color=MUTED)
+            self.box(LEFT, 459, 13, 13, BASE, 2)
+            self.label('Vector order', LEFT + 20, 457, 13, 'Helvetica', MUTED)
+            self.box(173, 459, 13, 13, TEAL, 2)
+            self.label('Reranked', 193, 457, 13, 'Helvetica', MUTED)
+            counts = summary['runs'][0]['mrr_at_5_query_counts']
+            query_count = sum(counts.values())
+            self.label(f'First hit improved on {counts["improved"]}/{query_count} claims and worsened on {counts["worsened"]}.',
+                       RIGHT, 459, 13, 'Helvetica', MUTED, align='right')
+            self.next()
+            return
         self.start('Measured retrieval quality', 'How do the top-five ranks change?',
                    f"Bars show the median of {summary['run_count']} pass means. Point changes use unrounded scores.",
                    f'{result_path.name}/summary.json  /  run-01.json for per-claim changes')
@@ -560,10 +629,14 @@ class Slides:
                            16, 'Helvetica', MUTED)
         for j, label in enumerate(LATENCY.values()):
             self.label(label, LEFT, 229 + j * 93, 28, color=PINE)
-        self.label('How to read this', LEFT, 421, 16, color=PINE)
-        self.paragraph('p50 is the median query time. p95 describes the slow tail. For paired added time, subtract '
-                       'the two times for each claim before taking percentiles.', LEFT, 445, 827,
-                       16, MUTED, leading=18, max_height=38)
+        if self.compact:
+            self.paragraph('For added time, subtract the two timings for each claim first, then take the '
+                           'percentile of those differences.', LEFT, 423, 790, 18, PINE)
+        else:
+            self.label('How to read this', LEFT, 421, 16, color=PINE)
+            self.paragraph('p50 is the median query time. p95 describes the slow tail. For paired added time, subtract '
+                           'the two times for each claim before taking percentiles.', LEFT, 445, 827,
+                           16, MUTED, leading=18, max_height=38)
         self.next()
 
     def evidence(self, stats, summary, result_path):
@@ -571,9 +644,12 @@ class Slides:
         cases = [('Promoted', wins, MINT), ('Demoted', losses, ROSE),
                  ('Missing from top 50', misses, white)]
         ceiling = pct(summary['runs'][0]['candidate_pool']['oracle_recall_at_5'])
+        subtitle = (f'{len(misses)} of {len(rows)} claims had no judged hit in the pool. '
+                    f'Perfect ordering caps recall@5 at {ceiling}.')
+        if self.compact:
+            subtitle = f'{len(misses)} of {len(rows)} claims had no judged relevant document in the vector top 50.'
         self.start('Measurement trace', 'Inspect the ranks behind the means',
-                   f'{len(misses)} of {len(rows)} claims had no judged hit in the pool. '
-                   f'Perfect ordering caps recall@5 at {ceiling}.',
+                   subtitle,
                    f'{result_path.name}/run-01.json  /  chunk-map.json  /  SciFact via BEIR, CC BY-SA 4.0')
         for i, (heading, selection, color) in enumerate(cases):
             x = LEFT + i * 288
@@ -624,10 +700,16 @@ class Slides:
             self.label(delta_fmt(alt[key] - base[key]), columns[3] + 8, y + 7, 17,
                        color=PINE)
         base_stride, alt_stride = base['window_tokens'] - overlap, alt['window_tokens'] - overlap
-        self.label(f'Stride changes from {base_stride} to {alt_stride} tokens.', LEFT, 417, 17, color=PINE)
-        self.paragraph('The result covers vector quality and embedding matrix size. Chunking latency and '
-                       'interaction with reranking remain open.', LEFT, 445, 821,
-                       15, MUTED, leading=17, max_height=35)
+        if self.compact:
+            self.paragraph(f'Stride changes from {base_stride} to {alt_stride} tokens. '
+                           'The comparison measures vector quality and index size. '
+                           'Reranker interactions and latency remain open.',
+                           LEFT, 417, 790, 17, PINE, max_height=67)
+        else:
+            self.label(f'Stride changes from {base_stride} to {alt_stride} tokens.', LEFT, 417, 17, color=PINE)
+            self.paragraph('The result covers vector quality and embedding matrix size. Chunking latency and '
+                           'interaction with reranking remain open.', LEFT, 445, 821,
+                           15, MUTED, leading=17, max_height=35)
         self.next()
 
     def callouts(self, items):
@@ -679,8 +761,15 @@ class Slides:
             ('Inspect the candidate pool', 'If judged evidence rarely reaches the pool, improve first-stage '
              'retrieval. Shorter windows trade measurable ranking gains for additional matrix storage here.'),
             ('Validate on the target workload', 'Test candidate depth, passage-level evidence and serving load. '
-             'Track retrieval quality and tail latency on the intended hardware.'),
+              'Track retrieval quality and tail latency on the intended hardware.'),
         ]
+        if self.compact:
+            if mrr > 0 and recall > 0:
+                items[0] = ('Enable selectively',
+                            f'Both metrics improved. Allow at least the observed {cost:.1f} ms retrieval p95 '
+                            'before accounting for serving overhead and generation.')
+            items[1] = ('Check candidate coverage', 'Keep vector search for latency-sensitive traffic. If evidence rarely reaches the pool, improve candidate retrieval first.')
+            items[2] = ('Validate on the target workload', 'Replay the study on your domain and hardware. Measure concurrency, cold starts, passage-level evidence and generated answers.')
         for i, (heading, description) in enumerate(items):
             y = 181 + i * 94
             self.line(LEFT, y, RIGHT, y)
@@ -801,6 +890,8 @@ def main():
     output = parser.add_mutually_exclusive_group()
     output.add_argument('--report-only', action='store_true')
     output.add_argument('--slides-only', action='store_true')
+    parser.add_argument('--expanded-slides', action='store_true',
+                        help='Render the optional 16-page deck instead of the original nine slides')
     args = parser.parse_args()
     if not args.report_only and not args.results:
         parser.error('--results is required to render the slides')
@@ -814,23 +905,27 @@ def main():
         parser.error('Slide data must come from a full benchmark with five or more passes')
     chunking = read_json(args.results / 'chunk-ablation' / 'summary.json')
     stats = diagnostics(args.results)
-    deck = Slides()
+    deck = Slides(compact=not args.expanded_slides)
     deck.cover(summary['across_runs'])
-    deck.workflow()
+    if args.expanded_slides:
+        deck.workflow()
     deck.pipeline()
     deck.chunking()
     deck.protocol(environment, summary)
-    deck.metrics_example()
+    if args.expanded_slides:
+        deck.metrics_example()
     deck.quality(summary, args.results)
     deck.latency(summary, args.results)
     deck.evidence(stats, summary, args.results)
     deck.ablation(chunking, args.results)
-    deck.limits()
+    if args.expanded_slides:
+        deck.limits()
     deck.decision(summary['across_runs'])
-    deck.reproducibility(environment, args.results)
-    deck.tuning()
-    deck.questions()
-    deck.sources()
+    if args.expanded_slides:
+        deck.reproducibility(environment, args.results)
+        deck.tuning()
+        deck.questions()
+        deck.sources()
     deck.canvas.save()
     export_display_values(args.results, environment, summary, chunking, stats)
 

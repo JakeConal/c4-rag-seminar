@@ -19,7 +19,7 @@ Provisional while the recording and final score review remain pending.
 | Question and baseline | 15 | 15 | [Registered question and assignment](docs/REQUIREMENTS.md) · [Shared candidate pool and controlled comparison](REPORT.md) · [Pinned configuration](config.json) |
 | Measurement re-runs | 30 | 27 | Five paired passes on all 300 test claims from a fresh local clone. An unauthenticated public clone and both saved-log replays passed on November 26. A new full measurement from that public clone has not been run. [Raw results and environment](results/20261121T122915162545Z) · [Replay summary](results/20261121T122915162545Z/summary.json) · [Reproduction commands](README.md) |
 | Findings and recommendation | 20 | 20 | Quality, total and paired latency with spread, rank gains and losses, candidate ceiling, costs, and operating limits. [Report](REPORT.md) · [Chunk-size comparison](results/20261121T122915162545Z/chunk-ablation/summary.json) |
-| Talk (recording) | 15 | 0 | The slides, script and demo are ready. A viewable recording is pending. [Slides](slides.pdf) · [Three speaking assignments and raw-log demo](TALK.md) |
+| Talk (recording) | 15 | 0 | The slides, full explanation and demo are ready. A viewable recording is pending. [Slides](slides.pdf) · [Full explanation and raw-log demo](TALK.md) |
 | Sources and facts | 10 | 10 | Sources cover the data, models, package releases, and concepts. [Official sources and access dates](docs/SOURCES.md) |
 | AI log | 10 | 10 | Dated records of kept, changed and rejected work and how assistant errors were caught. [Usage log](AI-LOG.md) |
 | **Total** | **100** | **82** | Provisional local review score |

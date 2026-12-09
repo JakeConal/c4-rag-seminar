@@ -4,7 +4,7 @@ Rechecked November 25, 2026. All listed times are Vietnam time (UTC+7). The assi
 
 ## Before submitting
 
-- Record the three speaking parts from [TALK.md](../TALK.md) in at most eight minutes. Show the replay or raw log. Verify the video link while signed out, then add it to `TALK.md`.
+- Record the three speaking parts from [TALK.md](../TALK.md), which now follows the original nine-page `slides.pdf` (Hưng: 1–3; Hiếu: 4–7; Toàn: 8–9). TALK.md retains the full explanations without a fixed-duration plan; the submission's eight-minute limit remains a separate requirement. Show the saved log during slide 7. Verify the video link while signed out, then add it to `TALK.md`.
 - The public repository is [https://github.com/JakeConal/c4-rag-seminar](https://github.com/JakeConal/c4-rag-seminar). Its URL is the first line of `REPORT.md`. After future edits, refresh `report.pdf` and push the final commit.
 - Confirm each claimed mark in `SELF_ASSESSMENT_REPORT.md` against the course template and actual evidence. Increase the talk score only after verifying the recording and update the total accordingly.
 - Run `python3 scripts/submission_check.py`. Commit the completed deliverables, then run `python3 scripts/package_submission.py --score <total>` with the self-assessment total. This packages the repository and its `.git` history as `23120045-23120124-23120175_<total>.zip`. Check the extracted copy, linked artifacts, and reproduction commands. One member submits from their student email. [Classroom assignment](https://classroom.google.com/u/1/c/ODg2MTU1OTQ4NDc0/a/ODk4OTA4NDI0NTUx/details)
